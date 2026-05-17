@@ -13,7 +13,7 @@ public class StringKeyValArgDirLikenessMap {
     mapBag = new StringKeyValArgLikenessMapBag<>("dir");
     mapBag.put("dir-is", DirIs::new, "=<dir>, where <dir> can be either name (\"list\" param) or path");
     mapBag.put("dir-has-tag", DirHasTag::new, "=<tag>, where <tag> is listed in \"tags\" param");
-    mapBag.put("dir-has-in-tags", DirHasTag::new, "=<snip>, where <snip> is in \"tags\" param");
+    mapBag.put("dir-has-in-tags", DirHasInTags::new, "=<snip>, where <snip> is in \"tags\" param");
   }
 
   public boolean has(String key) {

@@ -12,7 +12,7 @@ class DirHasTagTest {
   void isGood_whenHasSnippetInTagsAnyCase_thenTrue() {
     String tagSnip = "Money";
     Lst lst0 = makeBasicLstWithTags("docs, money, payments");
-    DirHasInTags<Lst> dirHasInTags = new DirHasInTags<>(tagSnip);
+    DirHasTag<Lst> dirHasInTags = new DirHasTag<>(tagSnip);
     assert dirHasInTags.isGood(lst0);
   }
 
@@ -20,7 +20,7 @@ class DirHasTagTest {
   void isGood_whenHasSnippetAnyCaseInTags_thenTrue() {
     String tagSnip = "money";
     Lst lst0 = makeBasicLstWithTags("docs, MONEY, payments");
-    DirHasInTags<Lst> dirHasInTags = new DirHasInTags<>(tagSnip);
+    DirHasTag<Lst> dirHasInTags = new DirHasTag<>(tagSnip);
     assert dirHasInTags.isGood(lst0);
   }
 
@@ -28,7 +28,7 @@ class DirHasTagTest {
   void isGood_whenHasNoSuchSnippetInTags_thenFalse() {
     String tagSnip = "Geld";
     Lst lst0 = makeBasicLstWithTags("docs, money, payments");
-    DirHasInTags<Lst> dirHasInTags = new DirHasInTags<>(tagSnip);
+    DirHasTag<Lst> dirHasInTags = new DirHasTag<>(tagSnip);
     assert !dirHasInTags.isGood(lst0);
   }
 

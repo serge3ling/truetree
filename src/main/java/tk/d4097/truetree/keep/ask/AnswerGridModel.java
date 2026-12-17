@@ -3,9 +3,10 @@ package tk.d4097.truetree.keep.ask;
 import tk.d4097.truetree.keep.Lst;
 import tk.d4097.truetree.keep.Rec;
 
+import javax.swing.table.AbstractTableModel;
 import java.util.*;
 
-public class AnswerGridModel {
+public class AnswerGridModel extends AbstractTableModel {
   private final Answer answer;
   private final Set<String> colNames = new HashSet<>();
   private final String lstPathColName = "List Path";
@@ -13,6 +14,7 @@ public class AnswerGridModel {
   private final List<String> extraColNames = List.of(lstPathColName, lstNameColName);
   private final List<String> allColNames = new ArrayList<>();
   private boolean made;
+  private int colCnt;
   private int rowCnt;
   private String[][] array = new String[0][0];
 
@@ -20,17 +22,36 @@ public class AnswerGridModel {
     this.answer = answer;
   }
 
+  @Override
+  public int getRowCount() {
+    make();
+    return rowCnt;
+  }
+
+  @Override
+  public int getColumnCount() {
+    make();
+    return colCnt;
+  }
+
+  @Override
+  public Object getValueAt(int rowIndex, int columnIndex) {
+    make();
+    return array[rowIndex][columnIndex];
+  }
+
   public String[][] getArray() throws Exception {
     make();
     return array;
   }
 
-  public Collection<String> getColNames() throws Exception {
+  @Override
+  public String getColumnName(int columnIndex) {
     make();
-    return allColNames;
+    return allColNames.get(columnIndex);
   }
 
-  private void make() throws Exception {
+  private void make() {
     if (made) {
       return;
     }
@@ -57,17 +78,15 @@ public class AnswerGridModel {
       AnswerRec answerRec = step2Iterator.next();
       Lst lst = answerRec.getLst();
       String lstPath = lst.getPath();
-      String lstName = lst.hasName() ? lst.name() : "";
+      String lstName = getLstName(lst);
       Rec rec = answerRec.getRec();
       int colIndex = 0;
 
       for (String colName : colNames) {
-        array[rowIndex][colIndex] = rec.hasField(colName) ? rec.get(colName) : "";
+        array[rowIndex][colIndex] = getVal(rec, colName);
         colIndex++;
       }
 
-      //array[rowIndex][colNames.size()] = lst.getPath();
-      //array[rowIndex][colNames.size() + 1] = lst.name();
       int rowLength = array[rowIndex].length;
       array[rowIndex][rowLength - 2] = lstPath;
       array[rowIndex][rowLength - 1] = lstName;
@@ -76,5 +95,31 @@ public class AnswerGridModel {
 
     allColNames.addAll(colNames);
     allColNames.addAll(extraColNames);
+    colCnt = allColNames.size();
+  }
+
+  private String getLstName(Lst lst) {
+    if (lst.hasName()) {
+      try {
+        return lst.name();
+      } catch (Exception ignored) {}
+    }
+
+    return "";
+  }
+
+  private String getVal(Rec rec, String colName) {
+    if (rec.hasField(colName)) {
+      try {
+        return rec.get(colName);
+      } catch (Exception ignored) {}
+    }
+
+    return "";
+  }
+
+  public Collection<String> getColNames() {
+    make();
+    return allColNames;
   }
 }

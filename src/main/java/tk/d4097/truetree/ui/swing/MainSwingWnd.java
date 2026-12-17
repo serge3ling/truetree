@@ -97,19 +97,7 @@ public class MainSwingWnd implements Runnable {
       try {
         Answer answer = ask.find();
         gridModel = new AnswerGridModel(answer);
-        String[][] array = gridModel.getArray();
-        Collection<String> colNames = gridModel.getColNames();
-        DefaultTableModel model = new DefaultTableModel();
-
-        for (String colName : colNames) {
-          model.addColumn(colName);
-        }
-
-        for (String[] rowData : array) {
-          model.addRow(rowData);
-        }
-
-        table.setModel(model);
+        table.setModel(gridModel);
       } catch (Exception ignored) {
       }
     }

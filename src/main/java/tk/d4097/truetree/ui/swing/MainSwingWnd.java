@@ -9,7 +9,6 @@ import tk.d4097.truetree.text.StringKeyValArgs;
 import tk.d4097.truetree.text.StringsToAsk;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -19,33 +18,26 @@ import java.util.List;
 public class MainSwingWnd implements Runnable {
   private final Cfg cfg;
   private final Keep keep;
-  private AnswerGridModel gridModel = new AnswerGridModel(new Answer());
-  private final JFrame frame;
-  private final JPanel panel;
-  private final JTextArea txtArea;
-  private final JScrollPane txtScrollPane;
-  private final JButton seekBtn;
-  private final JButton refreshBtn;
-  private final JButton saveGridBtn;
-  private final JButton hintBtn;
-  private final JTable table;
-  private final JScrollPane tableScrollPane;
-  private final HintsWnd hintsWnd;
+  private final AnswerGrid answerGrid = new AnswerGrid();
+  //private AnswerGridModel gridModel = new AnswerGridModel(new Answer());
+  private JFrame frame;
+  private final JPanel panel = new JPanel(new BorderLayout(5, 5));
+  private final JTextArea txtArea = new JTextArea(3, 90);
+  private final JScrollPane txtScrollPane = new JScrollPane(txtArea);
+  private final JButton seekBtn = new JButton("Seek");
+  private final JButton refreshBtn = new JButton("Refresh");
+  private final JButton saveGridBtn = new JButton("Save Grid");
+  private final JButton hintBtn = new JButton("Hints");
+  //private final JTable table = new JTable();
+  //private final JScrollPane tableScrollPane = new JScrollPane(table);
+  private HintsWnd hintsWnd;
 
   public MainSwingWnd(Cfg cfg, Keep keep) {
     this.cfg = cfg;
     this.keep = keep;
+  }
 
-    panel = new JPanel(new BorderLayout(5, 5));
-    txtArea = new JTextArea(3, 90);
-    txtScrollPane = new JScrollPane(txtArea);
-    seekBtn = new JButton("Seek");
-    refreshBtn = new JButton("Refresh");
-    saveGridBtn = new JButton("Save Grid");
-    hintBtn = new JButton("Hints");
-    table = new JTable();
-    tableScrollPane = new JScrollPane(table);
-
+  public void go() throws Exception {
     String topDirName = "(unknown)";
 
     try {
@@ -54,11 +46,7 @@ public class MainSwingWnd implements Runnable {
     }
 
     frame = new JFrame("TrueTree @ " + topDirName);
-
     hintsWnd = new HintsWnd(frame);
-  }
-
-  public void go() throws Exception {
     seekBtn.addActionListener(new SeekBtnListener());
     refreshBtn.addActionListener(new RefreshBtnListener());
     saveGridBtn.addActionListener(new SaveGridBtnListener());
@@ -70,7 +58,7 @@ public class MainSwingWnd implements Runnable {
     panel.add(refreshBtn);
     panel.add(saveGridBtn);
     panel.add(hintBtn);
-    panel.add(tableScrollPane);
+    panel.add(answerGrid.topComponent()/*tableScrollPane*/);
 
     frame.setContentPane(panel);
     frame.setSize(640, 480);
@@ -96,8 +84,8 @@ public class MainSwingWnd implements Runnable {
 
       try {
         Answer answer = ask.find();
-        gridModel = new AnswerGridModel(answer);
-        table.setModel(gridModel);
+        answerGrid.writeModel(answer);/*gridModel = new AnswerGridModel(answer);
+        table.setModel(gridModel);*/
       } catch (Exception ignored) {
       }
     }
@@ -108,8 +96,8 @@ public class MainSwingWnd implements Runnable {
     public void actionPerformed(ActionEvent event) {
       try {
         keep.go();
-        DefaultTableModel model = new DefaultTableModel();
-        table.setModel(model);
+        answerGrid.writeModel(new Answer());/*gridModel = new AnswerGridModel(new Answer());
+        table.setModel(gridModel);*/
       } catch (Exception ignored) {
       }
     }
@@ -122,6 +110,7 @@ public class MainSwingWnd implements Runnable {
       String[][] array;
 
       try {
+        AnswerGridModel gridModel = answerGrid.gridModel();
         colNames = gridModel.getColNames();
         array = gridModel.getArray();
       } catch (Exception e) {
